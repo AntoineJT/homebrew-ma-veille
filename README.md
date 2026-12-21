@@ -5,8 +5,17 @@ for RSS feeds and Homebrew updates (macOS).
 
 ```sh
 brew tap antoinejt/ma-veille
+brew trust --formula antoinejt/ma-veille/ma-veille
 brew install ma-veille
 brew services start ma-veille
+```
+
+Homebrew loads a formula from a tap outside its own only once it is trusted; `brew trust
+--formula` trusts this one alone. In a `Brewfile`:
+
+```ruby
+tap "antoinejt/ma-veille"
+brew "antoinejt/ma-veille/ma-veille", trusted: true, restart_service: :changed
 ```
 
 See ma-veille's [installation guide](https://github.com/AntoineJT/ma-veille/blob/main/docs/installation.md)
@@ -19,11 +28,10 @@ for configuration, logs and upgrades.
 
    ```sh
    url="https://github.com/AntoineJT/ma-veille/archive/refs/tags/vX.Y.Z.tar.gz"
-   curl -sL "$url" | shasum -a 256
+   t=$(mktemp) && curl -sfL "$url" -o "$t" && shasum -a 256 "$t"   # fails if the tag is not public yet
    ```
 
-   In `Formula/ma-veille.rb`, set `url` to that URL and `sha256` to the checksum
-   (add both above `license` on the first release).
+   In `Formula/ma-veille.rb`, set `url` to that URL and `sha256` to the checksum.
 3. Check the formula, then commit and push:
 
    ```sh
