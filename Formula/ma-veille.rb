@@ -10,7 +10,14 @@ class MaVeille < Formula
   depends_on :macos
 
   def install
-    system "cargo", "install", *std_cargo_args
+    # After 0.4.0 each program has its own crate, and cargo refuses to install from the
+    # repository's root. Drop the condition when `url` moves to the next release.
+    if build.head?
+      system "cargo", "install", *std_cargo_args(path: "crates/tui")
+      system "cargo", "install", *std_cargo_args(path: "crates/daemon")
+    else
+      system "cargo", "install", *std_cargo_args
+    end
     pkgshare.install "config.toml.example"
   end
 
