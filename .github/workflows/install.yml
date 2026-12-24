@@ -1,0 +1,56 @@
+name: Install
+
+# Installs ma-veille from this tap as a user would: the release, and ma-veille's main
+# branch (--HEAD), which can break the formula without any change here.
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+  schedule:
+    - cron: "17 5 * * 1"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # GitHub's macOS runners are short: this job may wait, then be cancelled unstarted.
+  # So it must not be a required check.
+  install:
+    name: install (${{ matrix.version }})
+    runs-on: macos-26
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - version: release
+            option: --build-from-source
+          - version: head
+            option: --HEAD
+    env:
+      FORMULA: antoinejt/ma-veille/ma-veille
+      HOMEBREW_NO_AUTO_UPDATE: "1"
+      HOMEBREW_NO_INSTALL_CLEANUP: "1"
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Use this commit as the tap
+        run: |
+          brew update --quiet
+          taps="$(brew --repository)/Library/Taps/antoinejt"
+          mkdir -p "$taps"
+          cp -R "$GITHUB_WORKSPACE" "$taps/homebrew-ma-veille"
+          brew trust --formula "$FORMULA"
+      - name: Install
+        env:
+          OPTION: ${{ matrix.option }}
+        run: brew install "$OPTION" "$FORMULA"
+      - name: Test
+        run: brew test "$FORMULA"
