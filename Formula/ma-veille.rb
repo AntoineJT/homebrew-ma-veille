@@ -1,8 +1,8 @@
 class MaVeille < Formula
   desc "Terminal dashboard for RSS feeds and Homebrew updates"
   homepage "https://github.com/AntoineJT/ma-veille"
-  url "https://github.com/AntoineJT/ma-veille/archive/refs/tags/v0.4.0.tar.gz"
-  sha256 "ebc2ae27b2fce0b554823b8835a2459a41f203d45f76975368a7ce1559582524"
+  url "https://github.com/AntoineJT/ma-veille/archive/refs/tags/v0.5.0.tar.gz"
+  sha256 "9c68b990ef553470a63013cd09451b0c676853ded51775634736db2c9cf6e6e2"
   license "GPL-3.0-or-later"
   head "https://github.com/AntoineJT/ma-veille.git", branch: "main"
 
@@ -10,14 +10,8 @@ class MaVeille < Formula
   depends_on :macos
 
   def install
-    # After 0.4.0 each program has its own crate, and cargo refuses to install from the
-    # repository's root. Drop the condition when `url` moves to the next release.
-    if build.head?
-      system "cargo", "install", *std_cargo_args(path: "crates/tui")
-      system "cargo", "install", *std_cargo_args(path: "crates/daemon")
-    else
-      system "cargo", "install", *std_cargo_args
-    end
+    system "cargo", "install", *std_cargo_args(path: "crates/tui")
+    system "cargo", "install", *std_cargo_args(path: "crates/daemon")
     pkgshare.install "config.toml.example"
   end
 
