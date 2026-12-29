@@ -1,8 +1,8 @@
 class MaVeille < Formula
   desc "Terminal dashboard for RSS feeds and Homebrew updates"
   homepage "https://github.com/AntoineJT/ma-veille"
-  url "https://github.com/AntoineJT/ma-veille/archive/refs/tags/v0.6.0.tar.gz"
-  sha256 "152e6090c5713ce7cfee338d5cb0312ddd5e1943b70e12417e0662652b50222d"
+  url "https://github.com/AntoineJT/ma-veille/archive/refs/tags/v0.7.0.tar.gz"
+  sha256 "33fb026e0e90d262ad06918b6166a591992c6f23a65dd7ff2d1b0716e72726b5"
   license "GPL-3.0-or-later"
   head "https://github.com/AntoineJT/ma-veille.git", branch: "main"
 
